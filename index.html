@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07111f">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PHORIA">
+<title>PHORIA | Personal Assistant</title>
+<style>
+:root{color-scheme:dark;--bg:#050b14;--panel:#0b1a2b;--cyan:#58d9ff;--blue:#238bff;--muted:#91a9bd;--line:rgba(88,217,255,.22)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 15%,#102d49 0%,#07111f 42%,#03070d 100%);color:#eaf8ff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:760px;margin:0 auto;padding:26px 0 38px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{letter-spacing:.28em;color:var(--cyan);font-size:13px;font-weight:700}
+.status{font-size:11px;color:#9ed9e9;border:1px solid var(--line);border-radius:99px;padding:7px 10px}
+h1{font-size:clamp(30px,8vw,48px);letter-spacing:.12em;text-align:center;margin:28px 0 5px;text-shadow:0 0 22px #238bff}
+.sub{text-align:center;color:var(--muted);font-size:13px;letter-spacing:.14em}
+.core-wrap{display:grid;place-items:center;margin:30px 0 24px}
+.core{width:min(62vw,230px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#164a69 0%,#0b2943 36%,#071522 62%,#07111f 70%);border:1px solid #4fcfff;box-shadow:0 0 20px #178bca, inset 0 0 28px #178bca66;animation:pulse 4s ease-in-out infinite}
+.core:before,.core:after{content:"";position:absolute;border:1px solid #48cfff88;border-radius:50%;inset:-13px;transform:rotateX(65deg)}
+.core:after{inset:-25px;transform:rotateY(65deg);border-color:#238bff88}
+.core span{font-size:17px;letter-spacing:.22em;color:#c9f6ff;text-shadow:0 0 15px var(--cyan)}
+@keyframes pulse{50%{box-shadow:0 0 38px #178bca,inset 0 0 38px #178bca88}}
+.panel{background:linear-gradient(145deg,#0d2033dd,#071321ee);border:1px solid var(--line);border-radius:16px;padding:17px;margin:14px 0;box-shadow:0 12px 35px #0005}
+.panel h2{font-size:12px;letter-spacing:.17em;color:var(--cyan);margin:0 0 12px}
+.row{display:flex;gap:9px;align-items:center}
+input{min-width:0;flex:1;background:#06101c;border:1px solid #24506a;border-radius:10px;padding:14px;color:white;font-size:16px;outline:none}
+button{border:1px solid #3aaedb;background:linear-gradient(135deg,#124b70,#0b2c49);color:#eafaff;border-radius:10px;padding:12px 14px;font-weight:650;font-size:13px}
+button:active{transform:scale(.98)}
+button.secondary{background:#0a1725;border-color:#29465c;color:#b8d4e5}
+button:disabled{opacity:.45}
+#response{min-height:68px;white-space:pre-wrap;line-height:1.5;color:#d7f3ff;font-size:14px}
+.small{font-size:11px;color:var(--muted);line-height:1.5}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.actions button{width:100%;min-height:48px}
+footer{text-align:center;color:#718ba0;font-size:10px;margin-top:22px;line-height:1.6}
+@media(min-width:600px){.actions{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">PHORIA SYSTEMS</div><div class="status" id="status">LOCAL MODE · READY</div></header>
+<h1>PHORIA</h1><div class="sub">PERSONAL INTELLIGENCE INTERFACE</div>
+<div class="core-wrap"><div class="core" aria-label="PHORIA interface"><span>ONLINE</span></div></div>
+
+<section class="panel">
+<h2>COMMAND INPUT</h2>
+<div class="row">
+<input id="command" autocomplete="off" placeholder="Type a command…" aria-label="Type a command">
+<button id="send">SEND</button>
+</div>
+<div class="row" style="margin-top:9px">
+<button id="listen" class="secondary" style="flex:1">🎙 SPEAK</button>
+<button id="stop" class="secondary" style="flex:1">STOP VOICE</button>
+</div>
+<p class="small">Voice recognition depends on iOS/browser support. You can always type commands.</p>
+</section>
+
+<section class="panel">
+<h2>PHORIA RESPONSE</h2>
+<div id="response" aria-live="polite">Systems ready. Good day. I am PHORIA. How may I assist you?</div>
+</section>
+
+<section class="panel">
+<h2>QUICK COMMANDS</h2>
+<div class="actions">
+<button data-command="What time is it?">TIME</button>
+<button data-command="What is today's date?">DATE</button>
+<button data-command="Help">HELP</button>
+<button data-command="Go offline">OFFLINE MODE</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>VOICE SETTINGS</h2>
+<div class="row">
+<select id="voiceSelect" aria-label="Choose voice" style="width:100%;background:#06101c;border:1px solid #24506a;border-radius:10px;padding:12px;color:white">
+<option value="">Loading available voices…</option>
+</select>
+</div>
+<p class="small">Choose an English (United Kingdom) voice if your iPhone offers one. The available voices are supplied by iOS; PHORIA cannot guarantee a particular actor's voice or gender.</p>
+<div class="row"><button id="testVoice" class="secondary" style="flex:1">TEST VOICE</button><button id="mute" class="secondary" style="flex:1">MUTE / UNMUTE</button></div>
+</section>
+
+<footer>PHORIA STARTER · Version 0.1<br>Offline commands run on this device. No microphone or command data is sent to a server by this starter.</footer>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ const response = $('response'), command = $('command'), status = $('status');
+ let muted = false, recognition = null;
+ const say = text => {
+   response.textContent = text;
+   if (!muted && 'speechSynthesis' in window) {
+     speechSynthesis.cancel();
+     const utterance = new SpeechSynthesisUtterance(text);
+     const selected = $('voiceSelect').value;
+     const voice = speechSynthesis.getVoices().find(v => v.name === selected);
+     if (voice) utterance.voice = voice;
+     utterance.rate = 0.91; utterance.pitch = 0.88; utterance.volume = 1;
+     speechSynthesis.speak(utterance);
+   }
+ };
+ const voices = () => {
+   if (!('speechSynthesis' in window)) return;
+   const list = speechSynthesis.getVoices();
+   const select = $('voiceSelect');
+   select.innerHTML = '';
+   const preferred = list.filter(v => /en-GB|English \(United Kingdom\)/i.test(v.lang));
+   const ordered = [...preferred, ...list.filter(v => !preferred.includes(v) && /^en/i.test(v.lang))];
+   (ordered.length ? ordered : list).forEach(v => {
+     const option = document.createElement('option');
+     option.value = v.name; option.textContent = `${v.name} (${v.lang})`;
+     select.appendChild(option);
+   });
+   if (!select.options.length) select.innerHTML = '<option value="">Default iPhone voice</option>';
+ };
+ if ('speechSynthesis' in window) { voices(); speechSynthesis.onvoiceschanged = voices; }
+ function run(raw) {
+   const q = raw.trim().toLowerCase();
+   if (!q) return;
+   command.value = raw;
+   if (/^(hi|hello|hey phoria)\b/.test(q)) return say('Good day. PHORIA is ready.');
+   if (q.includes('time')) return say('The time is ' + new Intl.DateTimeFormat([], {hour:'numeric',minute:'2-digit'}).format(new Date()) + '.');
+   if (q.includes('date') || q.includes('day is it')) return say('Today is ' + new Intl.DateTimeFormat([], {weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date()) + '.');
+   if (q === 'help' || q.includes('what can you do')) return say('I can tell you the time and date, perform basic calculations, and explain my available commands. More capabilities can be added in later versions.');
+   if (q.includes('offline')) { status.textContent='LOCAL MODE · READY'; return say('Local mode is active. Basic commands are available without internet.'); }
+   if (q.startsWith('calculate ' ) || q.startsWith('what is ')) {
+     const expr = raw.replace(/^calculate\s+/i,'').replace(/^what is\s+/i,'').trim();
+     if (/^[\d\s()+\-*/.%]+$/.test(expr) && /[\d]/.test(expr)) {
+       try { const result = Function('"use strict"; return (' + expr + ')')(); if (Number.isFinite(result)) return say('The result is ' + result + '.'); } catch(e) {}
+     }
+   }
+   if (q.includes('open youtube')) { say('Opening YouTube.'); location.href='https://www.youtube.com'; return; }
+   if (q.includes('open google')) { say('Opening Google.'); location.href='https://www.google.com'; return; }
+   say('I can handle that command in a future connected version. For now, try asking for the time, the date, help, or a calculation such as calculate 25 times 4 using numbers and symbols.');
+ }
+ $('send').addEventListener('click',()=>run(command.value));
+ command.addEventListener('keydown',e=>{if(e.key==='Enter')run(command.value)});
+ document.querySelectorAll('[data-command]').forEach(b=>b.addEventListener('click',()=>run(b.dataset.command)));
+ $('testVoice').addEventListener('click',()=>say('Good day. I am PHORIA. All systems are ready.'));
+ $('mute').addEventListener('click',()=>{muted=!muted; $('mute').textContent=muted?'UNMUTE VOICE':'MUTE / UNMUTE'; if(muted && 'speechSynthesis' in window) speechSynthesis.cancel();});
+ $('stop').addEventListener('click',()=>{if(recognition) recognition.stop(); if('speechSynthesis' in window) speechSynthesis.cancel();});
+ $('listen').addEventListener('click',()=>{
+   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+   if (!SR) return say('Voice input is not supported by this browser on this device. Please type your command instead.');
+   recognition = new SR(); recognition.lang='en-GB'; recognition.interimResults=false; recognition.maxAlternatives=1;
+   recognition.onstart=()=>{status.textContent='LISTENING…';};
+   recognition.onresult=e=>{const spoken=e.results[0][0].transcript; status.textContent='LOCAL MODE · READY'; run(spoken);};
+   recognition.onerror=()=>{status.textContent='LOCAL MODE · READY'; say('I could not hear that clearly. Please try again or type your command.');};
+   recognition.onend=()=>{status.textContent='LOCAL MODE · READY';};
+   try { recognition.start(); } catch(e) { say('Voice input could not start. Please type your command.'); }
+ });
+ if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {})); }
+ status.textContent = navigator.onLine ? 'LOCAL MODE · READY' : 'OFFLINE · READY';
+ window.addEventListener('online',()=>status.textContent='LOCAL MODE · READY');
+ window.addEventListener('offline',()=>status.textContent='OFFLINE · READY');
+})();
+</script>
+</body>
+</html>
